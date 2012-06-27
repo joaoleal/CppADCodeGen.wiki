@@ -6,10 +6,10 @@ Some of the key features of this library include:
 * source code generation for any CppAD method;
 * production of human readable source code;
 * source code generation for multiple languages;
-* elimination of any unneeded operation/variable;
+* elimination of any unneeded operation/variable.
 
-Currently only support for the C language has been developed, however new languages can be easily added.
-A graph like representation of the operations is generated independently from the source code generation methods. A special template object is used, which supports most common arithmetic operations and math functions, and generates the operation graph during tape evaluation.
+Currently, only support for the C language has been developed, however new languages can be easily added.
+A graph like representation of the operations is generated independently from the source code generation methods which allows produce source code for different languages.
 
 A typical program can be written as:
 ```C++
