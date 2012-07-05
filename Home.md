@@ -11,7 +11,9 @@ Some of the key features of this library include:
 Currently, only support for the C language has been developed, however new languages can be easily added.
 A graph like representation of the operations is generated independently from the source code generation methods which allows produce source code for different languages.
 
-A typical program can be written as:
+Currently there some additional classes that help generate and compile source code for Linux. Please see the [Linux](https://github.com/joaoleal/CppADCodeGen/wiki/Linux) page for an example.
+
+A generic program used to generate source code can be written as:
 ```C++
 #include <iosfwd>
 #include <vector>
