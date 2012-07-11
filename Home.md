@@ -22,7 +22,6 @@ A generic program used to generate source code can be written as:
 using namespace CppAD;
 
 int main(void) {
-
     // use a special object for source code generation
     typedef CG<double> CGD;
     typedef AD<CGD> ADCG;
@@ -58,14 +57,14 @@ int main(void) {
 
     std::vector<CGD> jac = fun.SparseJacobian(indVars);
 
-    CLanguage<double> langC;
+    CLanguage<double> langC("double");
     CLangDefaultVariableNameGenerator<double> nameGen;
 
     std::ostringstream code;
     handler.generateCode(code, langC, jac, nameGen);
 
     // declare temporary variables
-    std::cout << langC.generateTemporaryVariableDeclaration("double");
+    std::cout << langC.generateTemporaryVariableDeclaration();
 
     std::cout << code.str();
 }
