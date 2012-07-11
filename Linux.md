@@ -35,7 +35,6 @@ int main(void) {
     CLangCompileDynamicHelper<double> compDynH(&compModelH);
     
     GccCompiler<double> compiler;
-    
     DynamicLib<double>* dynamicLib = compDynH.createDynamicLibrary(compiler);
 
     /**
