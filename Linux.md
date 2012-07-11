@@ -29,19 +29,23 @@ int main(void) {
      * Create the dynamic library
      * (generates and compiles source code)
      */
-    CLangCompileHelper<double> compHelp(&fun);
-    compHelp.setCreateJacobian(true);
+    CLangCompileModelHelper<double> compModelH(&fun, "model");
+    compModelH.setCreateJacobian(true);
 
+    CLangCompileDynamicHelper<double> compDynH(&compModelH);
+    
     GccCompiler<double> compiler;
-    DynamicLib<double>* dynamicLib = compHelp.createDynamicLibrary(compiler);
+    
+    DynamicLib<double>* dynamicLib = compDynH.createDynamicLibrary(compiler);
 
     /**
      * Use the dynamic library
      */
+    DynamicLibModel<double>* model = dynamicLib->model("model");
     std::vector<double> x(U.size());
     x[0] = 2.5;
     x[1] = 3.5;
-    std::vector<double> jac = dynamicLib->Jacobian(x);
+    std::vector<double> jac = model->Jacobian(x);
 
     // print out the result
     std::cout << jac[0] << " " << jac[1] << std::endl;
