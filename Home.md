@@ -62,17 +62,12 @@ int main(void) {
 
     std::ostringstream code;
     handler.generateCode(code, langC, jac, nameGen);
-
-    // declare temporary variables
-    std::cout << langC.generateTemporaryVariableDeclaration();
-
     std::cout << code.str();
 }
 ```
 
 The output of this function is:
 ```
-   // variables: 1
    dep[1] = 0.5 * ind[1] + 0.5 * ind[1];
    // dependent variables without operations
    dep[0] = 0.5;
