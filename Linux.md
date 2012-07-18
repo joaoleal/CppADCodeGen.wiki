@@ -49,6 +49,7 @@ int main(void) {
     // print out the result
     std::cout << jac[0] << " " << jac[1] << std::endl;
 
+    delete model;
     delete dynamicLib;
 }
 ```
