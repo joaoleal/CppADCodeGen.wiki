@@ -17,7 +17,7 @@ A generic program used to generate source code can be written as:
 ```C++
 #include <iosfwd>
 #include <vector>
-#include <cppad_cgoo/cg.hpp>
+#include <cppadcg/cg.hpp>
 
 using namespace CppAD;
 
