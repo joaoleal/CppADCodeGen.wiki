@@ -3,7 +3,7 @@ There are some useful classes to automatically generate, compile and link a dyna
 ```C++
 #include <iosfwd>
 #include <vector>
-#include <cppad_cgoo/cg.hpp>
+#include <cppadcg/cg.hpp>
 
 using namespace CppAD;
 
