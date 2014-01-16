@@ -8,7 +8,7 @@ There are some useful classes to automatically generate, compile and link a dyna
 using namespace CppAD;
 
 int main(void) {
-// use a special object for source code generation
+    // use a special object for source code generation
     typedef CG<double> CGD;
     typedef AD<CGD> ADCG;
 
