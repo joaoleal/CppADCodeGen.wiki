@@ -8,7 +8,7 @@ Some of the key features of this library include:
 * source code generation for multiple languages;
 * elimination of any unneeded operation/variable.
 
-Currently, only support for the **C language** has been developed, however new languages can be easily added in the future.
+Currently, there is support for the **C language** and for **Latex** (Latex is work-in-progress), however new languages can be easily added in the future.
 A graph like representation of operations is generated independently from the source code generation methods which allows to produce source code for different languages.
 
 There are some additional classes that help generate and compile source code for Linux.
