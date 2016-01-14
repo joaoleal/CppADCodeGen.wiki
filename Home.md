@@ -8,7 +8,7 @@ Some of the key features of this library include:
 * source code generation for multiple languages;
 * elimination of any unneeded operation/variable.
 
-Currently, there is support for the **C language** and for **Latex**, however new languages can be easily added in the future.
+Currently, there is support for the **C language**, **Latex**, and **MathML**, however additional languages can be easily added in the future.
 A graph like representation of operations is generated independently from the source code generation methods which allows to produce source code for different languages.
 
 There are some additional classes that help generate and compile source code for Linux.
@@ -18,7 +18,7 @@ A generic program used to generate source code can be written as:
 ```C++
 #include <iosfwd>
 #include <vector>
-#include <cppadcg/cg.hpp>
+#include <cppad/cg.hpp>
 
 using namespace CppAD;
 
@@ -27,24 +27,31 @@ int main(void) {
     typedef CG<double> CGD;
     typedef AD<CGD> ADCG;
 
+    /***************************************************************************
+     *                               the model
+     **************************************************************************/
+
     // independent variable vector
-    CppAD::vector<ADCG> U(2);
-    U[0] = 2.;
-    U[1] = 3.;
-    Independent(U);
+    CppAD::vector<ADCG> x(2);
+    x[0] = 2.;
+    x[1] = 3.;
+    Independent(x);
 
     // dependent variable vector 
-    CppAD::vector<ADCG> Z(1);
+    CppAD::vector<ADCG> y(1);
 
     // the model
-    ADCG a = U[0] / 1. + U[1] * U[1];
-    Z[0] = a / 2;
+    ADCG a = x[0] / 1. + x[1] * x[1];
+    y[0] = a / 2;
 
-    ADFun<CGD> fun(U, Z); // the model tape
+    ADFun<CGD> fun(x, y); // the model tape
+
+    /***************************************************************************
+     *                        Generate the C source code
+     **************************************************************************/
 
     /**
-     * start the special steps for source code generation
-     * for a Jacobian
+     * start the special steps for source code generation for a Jacobian
      */
     CodeHandler<double> handler;
 
@@ -53,8 +60,8 @@ int main(void) {
 
     CppAD::vector<CGD> jac = fun.SparseJacobian(indVars);
 
-    CLanguage<double> langC("double");
-    CLangDefaultVariableNameGenerator<double> nameGen;
+    LanguageC<double> langC("double");
+    LangCDefaultVariableNameGenerator<double> nameGen;
 
     std::ostringstream code;
     handler.generateCode(code, langC, jac, nameGen);
@@ -64,7 +71,7 @@ int main(void) {
 
 The output of this function is:
 ```
-   dep[1] = 0.5 * ind[1] + 0.5 * ind[1];
+   y[1] = 0.5 * x[1] + 0.5 * x[1];
    // dependent variables without operations
-   dep[0] = 0.5;
+   y[0] = 0.5;
 ```
