@@ -1,54 +1,69 @@
 There are some useful classes to automatically generate, compile and link a dynamic library in Linux.
 
+Future version of CppADCodegen might also support this in other OSes, once the system abstraction functions are implemented.
+
+Here is an example using GCC to compile a model library which then linked and used in the same program.
 ```C++
 #include <iosfwd>
 #include <vector>
-#include <cppadcg/cg.hpp>
+#include <cppad/cg.hpp>
 
 using namespace CppAD;
+using namespace CppAD::cg;
 
 int main(void) {
     // use a special object for source code generation
     typedef CG<double> CGD;
     typedef AD<CGD> ADCG;
 
+    /***************************************************************************
+     *                               the model
+     **************************************************************************/
+
     // independent variable vector
-    std::vector<ADCG> U(2);
-    Independent(U);
+    std::vector<ADCG> x(2);
+    Independent(x);
 
     // dependent variable vector 
-    std::vector<ADCG> Z(1);
+    std::vector<ADCG> y(1);
 
-    // the model
-    ADCG a = U[0] / 1. + U[1] * U[1];
-    Z[0] = a / 2;
+    // the model equation
+    ADCG a = x[0] / 1. + x[1] * x[1];
+    y[0] = a / 2;
 
-    ADFun<CGD> fun(U, Z);
+    ADFun<CGD> fun(x, y);
 
-    /**
-     * Create the dynamic library
-     * (generates and compiles source code)
-     */
-
+    /***************************************************************************
+     *                       Create the dynamic library
+     *                  (generates and compiles source code)
+     **************************************************************************/
     // generates source code
-    ModelCSourceGen<double> compModelH(fun, "model");
-    compModelH.setCreateJacobian(true);
-    ModelLibraryCSourceGen<double> compDynH(compModelH);
+    ModelCSourceGen<double> cgen(fun, "model");
+    cgen.setCreateJacobian(true);
+    cgen.setCreateForwardOne(true);
+    cgen.setCreateReverseOne(true);
+    cgen.setCreateReverseTwo(true);
+    ModelLibraryCSourceGen<double> libcgen(cgen);
 
     // compile source code
-    DynamicModelLibraryProcessor<double> p(compDynH);
+    DynamicModelLibraryProcessor<double> p(libcgen);
 
     GccCompiler<double> compiler;
     DynamicLib<double>* dynamicLib = p.createDynamicLibrary(compiler);
 
-    /**
-     * Use the dynamic library
-     */
+    // save to files (not really required)
+    SaveFilesModelLibraryProcessor<double> p2(libcgen);
+    p2.saveSources();
+
+    /***************************************************************************
+     *                       Use the dynamic library
+     **************************************************************************/
+
     GenericModel<double>* model = dynamicLib->model("model");
-    std::vector<double> x(U.size());
-    x[0] = 2.5;
-    x[1] = 3.5;
-    std::vector<double> jac = model->Jacobian(x);
+    std::vector<double> xv(x.size());
+    xv[0] = 2.5;
+    xv[1] = 3.5;
+    std::vector<double> jac = model->Jacobian(xv);
 
     // print out the result
     std::cout << jac[0] << " " << jac[1] << std::endl;
@@ -57,3 +72,4 @@ int main(void) {
     delete dynamicLib;
 }
 ```
+It should be noted that real world implementations would compile the model library only once and then reuse it whenever needed.
