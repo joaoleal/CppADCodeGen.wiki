@@ -21,6 +21,7 @@ A generic program used to generate source code can be written as:
 #include <cppad/cg.hpp>
 
 using namespace CppAD;
+using namespace CppAD::cg;
 
 int main(void) {
     // use a special object for source code generation
