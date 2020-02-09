@@ -276,4 +276,4 @@ int main(void) {
 ```
 
 This program expects `PDFLATEX_COMPILER` to be set to a Latex compiler (e.g., /usr/bin/pdflatex) and a template file (see [latex_template.tex](https://github.com/joaoleal/CppADCodeGen/blob/master/example/resources/latex_template.tex)) to be provided.
-It then creates a [PDF files](https://raw.githubusercontent.com/wiki/joaoleal/CppADCodeGen/output/algorithm.pdf).
+It then creates a [PDF file](https://raw.githubusercontent.com/wiki/joaoleal/CppADCodeGen/output/algorithm.pdf).
