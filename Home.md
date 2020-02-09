@@ -190,11 +190,9 @@ int main(void) {
 }
 ```
 
-This program creates an HTML file for the model that can be used to navigate and inspect your model.
+This program creates an [HTML file](https://raw.githubusercontent.com/wiki/joaoleal/CppADCodeGen/output/algorithm.html) for the model that can be used to navigate and inspect your model.
 The javascript file [variableSelection.js](https://github.com/joaoleal/CppADCodeGen/blob/master/test/cppad/cg/model/lang/mathml/variableSelection.js) is available in the test folder.
 
 Here is a screenshot of the result (the variable x0 was selected):
 
-
-
-
+![mathml.png](https://raw.githubusercontent.com/wiki/joaoleal/CppADCodeGen/images/mathml.png)
