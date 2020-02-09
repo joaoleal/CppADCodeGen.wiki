@@ -94,6 +94,10 @@ CppADCodegen, in addition to the highly optimized C sources, is also capable of 
 *  Dot-files to generate a graph of operations.
 
 ## HTML/MathML/Javascript
+
+CppADCogden can create an HTML page that allows you to navigate your model.
+Since models can be extremely large (millions of lines of code), this is best suited for small models.
+
 ```C++
 #include <iosfwd>
 #include <cppad/cg.hpp>
@@ -190,9 +194,86 @@ int main(void) {
 }
 ```
 
-This program creates an [HTML file](https://raw.githubusercontent.com/wiki/joaoleal/CppADCodeGen/output/algorithm.html) for the model that can be used to navigate and inspect your model.
+This program creates an [HTML file](https://htmlpreview.github.io/?https://raw.githubusercontent.com/wiki/joaoleal/CppADCodeGen/output/algorithm.html) for the model that can be used to navigate and inspect your model.
 The javascript file [variableSelection.js](https://github.com/joaoleal/CppADCodeGen/blob/master/test/cppad/cg/model/lang/mathml/variableSelection.js) is available in the test folder.
 
 Here is a screenshot of the result (the variable x0 was selected):
 
 ![mathml.png](https://raw.githubusercontent.com/wiki/joaoleal/CppADCodeGen/images/mathml.png)
+
+## Latex
+
+CppADCodeGen can generate Latex files that can be used to create PDF files.
+These PDF files are better suited for larger models than MathML.
+
+Here is an example:
+```C++
+#include <iosfwd>
+#include <cppad/cg.hpp>
+#include <cppad/cg/lang/latex/latex.hpp>
+
+using namespace CppAD;
+using namespace CppAD::cg;
+
+int main(void) {
+    // use a special object for source code generation
+    using CGD = CG<double>;
+    using ADCG = AD<CGD>;
+
+    /***************************************************************************
+     *                               the model
+     **************************************************************************/
+
+    // independent variable vector
+    CppAD::vector<ADCG> x(2);
+    x[0] = 2.;
+    x[1] = 3.;
+    Independent(x);
+
+    // dependent variable vector 
+    CppAD::vector<ADCG> y(1);
+
+    // the model
+    ADCG a = x[0] / 1. + x[1] * x[1];
+    y[0] = a / 2;
+
+    ADFun<CGD> fun(x, y); // the model tape
+
+    /***************************************************************************
+     *                       Generate the Latex source code
+     **************************************************************************/
+
+    /**
+     * start the special steps for source code generation
+     */
+    CodeHandler<double> handler;
+
+    CppAD::vector<CGD> xv(x.size());
+    handler.makeVariables(xv);
+
+    CppAD::vector<CGD> vals = fun.Forward(0, xv);
+
+    LanguageLatex<double> langLatex;
+    LangLatexDefaultVariableNameGenerator<double> nameGen;
+
+    std::ofstream texfile;
+    texfile.open("algorithm.tex");
+
+    handler.generateCode(texfile, langLatex, vals, nameGen);
+
+    texfile.close();
+
+    /***************************************************************************
+     *                               Compile a PDF file
+     **************************************************************************/
+#ifdef PDFLATEX_COMPILER
+    std::string dir = system::getWorkingDirectory();
+
+    system::callExecutable(PDFLATEX_COMPILER, {"-halt-on-error", "-shell-escape",
+                                               system::createPath({dir, "resources"}, "latex_template.tex")});
+#endif
+}
+```
+
+This program expects `PDFLATEX_COMPILER` to be set to a Latex compiler (e.g., /usr/bin/pdflatex) and a template file (see [latex_template.tex](https://github.com/joaoleal/CppADCodeGen/blob/master/example/resources/latex_template.tex)) to be provided.
+It then creates a [PDF files](https://raw.githubusercontent.com/wiki/joaoleal/CppADCodeGen/output/algorithm.pdf).
