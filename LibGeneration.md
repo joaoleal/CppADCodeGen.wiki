@@ -1,8 +1,8 @@
-There are some useful classes to automatically generate, compile and link a dynamic library in Linux.
+There are some useful classes to automatically generate, compile and link a dynamic or static library in Linux.
 
 Future version of CppADCodegen might also support this in other OSes, once the system abstraction functions are implemented.
 
-Here is an example using GCC to compile a model library which then linked and used in the same program.
+Here is an example using GCC to compile a model library which is then linked and used in the same program.
 ```C++
 #include <iosfwd>
 #include <vector>
@@ -38,7 +38,7 @@ int main(void) {
      *                  (generates and compiles source code)
      **************************************************************************/
     // generates source code
-    ModelCSourceGen<double> cgen(fun, "model");
+    ModelCSourceGen<double> cgen(fun, "my_model");
     cgen.setCreateJacobian(true);
     cgen.setCreateForwardOne(true);
     cgen.setCreateReverseOne(true);
@@ -59,7 +59,7 @@ int main(void) {
      *                       Use the dynamic library
      **************************************************************************/
 
-    std::unique_ptr<GenericModel<double>> model = dynamicLib->model("model");
+    std::unique_ptr<GenericModel<double>> model = dynamicLib->model("my_model");
     std::vector<double> xv {2.5, 3.5};
     std::vector<double> jac = model->Jacobian(xv);
 
@@ -68,3 +68,5 @@ int main(void) {
 }
 ```
 It should be noted that real world implementations would compile the model library only once and then reuse it whenever needed.
+
+A good approach is to check if the library exists, and to only generate it whenever it is missing or outdated.
